@@ -70,6 +70,7 @@ public class StageBasis extends BattleObj {
 	public boolean lineupChanging = false;
 	public boolean shock = false;
 	public int time, s_stop, temp_s_stop, inten, temp_inten;
+	public common.pack.story.StoryBattleStats storyStats = null;
 	public int sn_stop, sn_temp_stop;
 	public float n_inten, temp_n_inten;
 	public int[] shake;
@@ -420,6 +421,8 @@ public class StageBasis extends BattleObj {
 
 			CommonStatic.setSE(SE_SPEND_SUC);
 			canon.activate();
+			if (storyStats != null)
+				storyStats.cannonFired = true;
 			cannon = 0;
 			return true;
 		}
@@ -438,6 +441,8 @@ public class StageBasis extends BattleObj {
 		if (work_lv < 8 && money > upgradeCost) {
 			CommonStatic.setSE(SE_SPEND_SUC);
 			money -= upgradeCost;
+			if (storyStats != null)
+				storyStats.walletUpgraded(upgradeCost);
 			work_lv++;
 			upgradeCost = b.t().getLvCost(work_lv);
 			maxMoney = b.t().getMaxMon(work_lv, StageLimit.isComboBanned(est.lim, C_M_MAX));
@@ -622,6 +627,8 @@ public class StageBasis extends BattleObj {
 			le.sort(Comparator.comparingInt(e -> e.currentLayer));
 
 			money -= price;
+			if (storyStats != null)
+				storyStats.spawned(price, entityCount(-1));
 			fever.deployed(price / 100);
 			unitRespawnTime = 1;
 			if (maxCatSpawns > 0)
@@ -695,6 +702,8 @@ public class StageBasis extends BattleObj {
 	 */
 	protected void update() {
 		boolean active = isActive();
+		if (storyStats != null && ebase.health > 0)
+			storyStats.tick(entityCount(-1), ubase.health, time);
 		if (midH != -1 && bgEffect != null && !bgEffectInitialized) {
 			bgEffect.initialize(st.len, battleHeight, midH, bg);
 			bgEffectInitialized = true;

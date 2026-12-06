@@ -5,6 +5,7 @@ import common.io.json.JsonField;
 import common.pack.Identifier;
 import common.util.stage.Stage;
 
+import java.util.ArrayList;
 
 @JsonClass
 public class StoryStage {
@@ -27,6 +28,9 @@ public class StoryStage {
 	//stage to be played, null while not chosen in the editor
 	@JsonField
 	public Identifier<Stage> stage;
+	//medals of this stage, max 2. If empty the default medals are used (no uber, no powerups)
+	@JsonField(generic = StoryMedalSlot.class)
+	public ArrayList<StoryMedalSlot> medals = new ArrayList<>();
 
 	@JsonClass.JCConstructor
 	public StoryStage() {
@@ -37,6 +41,26 @@ public class StoryStage {
 		this.name = name;
 	}
 
+	//@return the medals that count: the assigned ones (max 2, no type twice) or nouber + nopowerup if there are none
+	public ArrayList<StoryMedalSlot> getMedals() {
+		ArrayList<StoryMedalSlot> ans = new ArrayList<>();
+		for (StoryMedalSlot m : medals) {
+			if (ans.size() >= 2)
+				break;
+			if (m == null || !StoryMedal.TYPES.contains(m.type))
+				continue;
+			boolean dup = false;
+			for (StoryMedalSlot a : ans)
+				dup |= a.type.equals(m.type);
+			if (!dup)
+				ans.add(m);
+		}
+		if (ans.isEmpty() && medals.isEmpty()) {
+			ans.add(new StoryMedalSlot(StoryMedal.NOUBER, 0));
+			ans.add(new StoryMedalSlot(StoryMedal.NOPOWERUP, 0));
+		}
+		return ans;
+	}
 	@Override
 	public String toString() {
 		return name.isEmpty() ? id : name;
