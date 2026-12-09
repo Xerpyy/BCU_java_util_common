@@ -5,6 +5,8 @@ import common.io.json.JsonField;
 import common.pack.Identifier;
 import common.util.stage.Stage;
 import common.util.stage.StageMap;
+import common.util.unit.Form;
+import common.util.unit.Unit;
 
 import java.util.*;
 
@@ -28,6 +30,14 @@ public class Story {
 	@JsonField
 	public String name = "";
 
+	// the unit shown on the map instead of the first unit of the lineup. null if none
+	@JsonField
+	public Identifier<Unit> iconUnit;
+
+	// form of that unit, counted from 0
+	@JsonField
+	public int iconForm = 0;
+
 	@JsonField(generic = StoryChapter.class)
 	public ArrayList<StoryChapter> chapters = new ArrayList<>();
 
@@ -38,6 +48,26 @@ public class Story {
 	public Story(String id, String name) {
 		this.id = id;
 		this.name = name;
+	}
+
+	//@return the form chosen as the player icon, null if none was chosen or it does not exist anymore
+	public Form getIcon() {
+		if (iconUnit == null)
+			return null;
+		try {
+			Unit u = iconUnit.get();
+			if (u == null || u.forms == null || u.forms.length == 0)
+				return null;
+			return u.forms[Math.max(0, Math.min(iconForm, u.forms.length - 1))];
+		} catch (Exception e) {
+			return null;
+		}
+	}
+
+	//set the player icon, null to use the lineup again
+	public void setIcon(Form f) {
+		iconUnit = f == null ? null : f.uid;
+		iconForm = f == null ? 0 : f.fid;
 	}
 
 	public StoryChapter findChapter(String chapterId) {

@@ -15,10 +15,38 @@ public class StoryPack {
 	public static final int VERSION = 1;
 	@JsonField
 	public int version = VERSION;
+	//file names of importet backgrounds
+	@JsonField(generic = String.class)
+	public ArrayList<String> backgrounds = new ArrayList<>();
 	@JsonField(generic = Story.class)
 	public ArrayList<Story> stories = new ArrayList<>();
 	@JsonClass.JCConstructor
 	public StoryPack() {
+	}
+
+	//@return how many chapters use the background
+	public int countBackgroundUse(String name) {
+		int ans = 0;
+		for (Story s : stories)
+			for (StoryChapter c : s.chapters)
+				if (c.background.equals(name))
+					ans++;
+		return ans;
+	}
+	/**
+	 * forget a background. Chapters that used it have no background afterwardss
+	 * @return how many chapters used it
+	 */
+	public int removeBackground(String name) {
+		int ans = 0;
+		for (Story s : stories)
+			for (StoryChapter c : s.chapters)
+				if (c.background.equals(name)) {
+					c.background = "";
+					ans++;
+				}
+		backgrounds.remove(name);
+		return ans;
 	}
 
 	public Story findStory(String storyId) {
@@ -51,6 +79,6 @@ public class StoryPack {
 			s.normalize();
 	}
 	public boolean isEmpty() {
-		return stories.isEmpty();
+		return stories.isEmpty() && backgrounds.isEmpty();
 	}
 }

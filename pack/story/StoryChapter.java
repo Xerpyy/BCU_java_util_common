@@ -34,6 +34,16 @@ public class StoryChapter {
 	@JsonField
 	public String background = "";
 
+	public static final int DEFAULT_COLOR = 0x1E1E1E;
+
+	// color of the background
+	@JsonField
+	public int color = DEFAULT_COLOR;
+
+	//animations on the map, drawn in this order below the stage markers
+	@JsonField(generic = StoryDecoration.class)
+	public ArrayList<StoryDecoration> decorations = new ArrayList<>();
+
 	@JsonField(generic = StoryStage.class)
 	public ArrayList<StoryStage> stages = new ArrayList<>();
 
